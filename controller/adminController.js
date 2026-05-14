@@ -1154,14 +1154,14 @@ async function deleteNotificationController(req, res) {
 }
 
 async function websiteSettingController(req, res) {
-    const { minTradeAmount, maxTradeAmount, demoAmount, firstBonus, profitPercent, dollerToInr, commission } = req.body
+    const { minTradeAmount, maxTradeAmount, demoAmount, firstBonus, depositBonus, profitPercent, dollerToInr, commission } = req.body
     try {
         const isExist = await WebsiteSetting.findOne()
         if (isExist) {
-            const update = await WebsiteSetting.findByIdAndUpdate(isExist._id, { minTradeAmount, maxTradeAmount, demoAmount, firstBonus, profitPercent, dollerToInr, commission }, { new: true })
+            const update = await WebsiteSetting.findByIdAndUpdate(isExist._id, { minTradeAmount, depositBonus, maxTradeAmount, demoAmount, firstBonus, profitPercent, dollerToInr, commission }, { new: true })
             return res.status(200).json({ message: "setting updated", success: true })
         } else {
-            const create = await WebsiteSetting.create({ minTradeAmount, maxTradeAmount, demoAmount, firstBonus, profitPercent, dollerToInr, commission })
+            const create = await WebsiteSetting.create({ minTradeAmount, depositBonus, maxTradeAmount, demoAmount, firstBonus, profitPercent, dollerToInr, commission })
             return res.status(200).json({ message: "setting created", success: true })
         }
     } catch (error) {
@@ -1436,6 +1436,24 @@ export async function actionDepositController(req, res) {
             return res.status(200).json({ message: "Deposit request not exist", success: false });
         }
         if (req.body.status === "complete") {
+            let bonusAmount = 0;
+            const completedDeposits = await Deposit.countDocuments({
+                userId: req.body.userId,
+                status: "complete"
+            });
+
+            if (completedDeposits === 1) {
+                bonusAmount =
+                    Number(req.body.amountToDeposit) *
+                    (Number(websiteData.depositBonus) / 100);
+
+                await User.findByIdAndUpdate(
+                    req.body.userId,
+                    { $inc: { demoAmount: Number(bonusAmount) } },
+                    { new: true }
+                );
+            }
+
             if (findUser.currency == isDepsoit.currency) {
                 await User.findByIdAndUpdate(
                     req.body.userId,

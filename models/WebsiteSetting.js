@@ -9,23 +9,26 @@ const settingSchema = new Schema({
     //     type: Number,
     //     required: true
     // },
-     profitPercent:{
-        type:Number,
-        required:true
+    profitPercent: {
+        type: Number,
+        required: true
     },
-    demoAmount:{
-        type:Number,
-        required:true
+    demoAmount: {
+        type: Number,
+        required: true
     },
-    firstBonus:{
-        type:Number,
-        required:true
+    firstBonus: {
+        type: Number,
+        required: true
     },
-    dollerToInr:{
-        type:String,
-        required:true
+    depositBonus: {
+        type: Number
     },
-    commission:Number
+    dollerToInr: {
+        type: String,
+        required: true
+    },
+    commission: Number
 
 }, { timestamps: true })
 
